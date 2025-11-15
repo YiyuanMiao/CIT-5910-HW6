@@ -1,17 +1,13 @@
 import java.io.FileInputStream;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.Random;
-import java.util.Scanner;
-import java.util.TreeSet;
+import java.util.*;
 
 public class EvilHangman {
 
     private ArrayList<String> wordList;
     private HashSet<Character> previousGuesses;
     private TreeSet<Character> incorrectGuesses; // behaves like a hash set, but orders the entries!
-    private Solution solution;
+    private EvilSolution evilSolution;
     private Scanner inputReader;
 
     public EvilHangman() {
@@ -31,16 +27,31 @@ public class EvilHangman {
 
         previousGuesses = new HashSet<>();
         incorrectGuesses = new TreeSet<>();
-        int randomIndex = new Random().nextInt(wordList.size());
-        String target = wordList.get(randomIndex);
 
-        solution = new Solution(target);
+        // in order to know the range of word length in the dict, create a hashmap, key =  word length, value = array list of words
+        HashMap<Integer, ArrayList<String>> wordLengthGroups = new HashMap<>();
+        int maxLength = 0;
+        for (String word : wordList) {
+            int wordLength = word.length();
+            if (wordLength > maxLength) {
+                maxLength = wordLength;
+            }
+            if (!wordLengthGroups.containsKey(wordLength)) {
+                wordLengthGroups.put(wordLength, new ArrayList<>());
+            }
+            wordLengthGroups.get(wordLength).add(word);
+        }
+
+        int randomLength = new Random().nextInt(maxLength) + 1;
+        ArrayList<String> target = wordLengthGroups.get(randomLength);
+
+        evilSolution = new EvilSolution(target, randomLength);
         inputReader = new Scanner(System.in);
 
     }
 
     public void start() {
-        while (!solution.isSolved()) {
+        while (!evilSolution.isSolved()) {
             char guess = promptForGuess();
             recordGuess(guess);
         }
@@ -50,7 +61,7 @@ public class EvilHangman {
     private char promptForGuess() {
         while (true) {
             System.out.println("Guess a letter.\n");
-            solution.printProgress();
+            evilSolution.printProgress();
             System.out.println("Incorrect guesses:\n" + incorrectGuesses.toString());
             String input = inputReader.next();
             if (input.length() != 1) {
@@ -67,14 +78,14 @@ public class EvilHangman {
 
     private void recordGuess(char guess) {
         previousGuesses.add(guess);
-        boolean isCorrect = solution.addGuess(guess);
+        boolean isCorrect = evilSolution.addGuess(guess);
         if (!isCorrect) {
             incorrectGuesses.add(guess);
         }
     }
 
     private void printVictory() {
-        System.out.printf("Congrats! The word was %s%n", solution.getTarget());
+        System.out.printf("Congrats! The word was %s%n", evilSolution.getTarget());
     }
 
     private static ArrayList<String> dictionaryToList(String filename) throws IOException {
