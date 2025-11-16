@@ -1,0 +1,10 @@
+cat
+car
+dog
+team
+tear
+meat
+deal
+cold
+book
+apple

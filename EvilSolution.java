@@ -43,6 +43,20 @@ public class EvilSolution {
 
     public boolean addGuess(char guess) { // generate the trickiest pattern and return correctness
         boolean guessCorrect = false;
+        String bestPattern = generateNewTarget(guess); // find the evilest pattern
+        // from now on the bestPattern for this round has been determined, which corresponds to the "target" of original version
+        // traverse the bestPattern to see whether it contains any char guess
+        for (int i = 0; i < bestPattern.length(); i++) {
+            if (bestPattern.charAt(i) == guess) {
+                partialSolution.set(i, guess);
+                missingChars--;
+                guessCorrect = true;
+            }
+        }
+        return guessCorrect;
+    }
+
+    public String generateNewTarget(char guess) {
         HashMap<String, ArrayList<String>> wordFamilies = new HashMap<>();
         for (String word: target) {
             // this string will be used to storing word pattern
@@ -69,17 +83,8 @@ public class EvilSolution {
                 bestPattern = entry.getKey();
             }
         }
-        setTarget(wordFamilies.get(bestPattern));
-        // from now on the bestPattern for this round has been determined, which corresponds to the "target" of original version
-        // traverse the bestPattern to see whether it contains any char guess
-        for (int i = 0; i < bestPattern.length(); i++) {
-            if (bestPattern.charAt(i) == guess) {
-                partialSolution.set(i, guess);
-                missingChars--;
-                guessCorrect = true;
-            }
-        }
-        return guessCorrect;
+        setTarget(wordFamilies.get(bestPattern)); // set the new target list
+        return bestPattern;
     }
 
 
