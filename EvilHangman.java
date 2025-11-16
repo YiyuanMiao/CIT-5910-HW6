@@ -10,6 +10,45 @@ public class EvilHangman {
     private EvilSolution evilSolution;
     private Scanner inputReader;
 
+    // this constructor is only for test use
+    // since it depends on random numbers, and users' input, we have to simulate this process when testing start()
+    // the EvilSolution should be manually constructed with an assigned length
+    // scanner should be reading a manually constructed String
+    // a smaller dict used for testing
+    public EvilHangman(String filename, int testLength, Scanner sc){
+        this.inputReader = sc;
+        try {
+            wordList = dictionaryToList(filename);
+        } catch (IOException e) {
+            System.out.printf(
+                    "Couldn't read from the file %s. Verify that you have it in the right place and try running again.",
+                    filename);
+            e.printStackTrace();
+            System.exit(0); // stop the program--no point in trying if you don't have a dictionary
+        }
+
+        previousGuesses = new HashSet<>();
+        incorrectGuesses = new TreeSet<>();
+
+        // in order to know the range of word length in the dict, create a hashmap, key =  word length, value = array list of words
+        HashMap<Integer, ArrayList<String>> wordLengthGroups = new HashMap<>();
+        int maxLength = 0;
+        for (String word : wordList) {
+            int wordLength = word.length();
+            if (wordLength > maxLength) {
+                maxLength = wordLength;
+            }
+            if (!wordLengthGroups.containsKey(wordLength)) {
+                wordLengthGroups.put(wordLength, new ArrayList<>());
+            }
+            wordLengthGroups.get(wordLength).add(word);
+        }
+
+        ArrayList<String> target = wordLengthGroups.get(testLength);
+        evilSolution = new EvilSolution(target, testLength);
+    }
+
+    // these are normal constructors
     public EvilHangman() {
         this("engDictionary.txt");
     }
@@ -88,7 +127,7 @@ public class EvilHangman {
     }
 
     private void printVictory() {
-        System.out.printf("Congrats! The word was %s%n", evilSolution.getTarget());
+        System.out.printf("Congrats! The word was %s%n", evilSolution.getTarget().get(0));
     }
 
     private static ArrayList<String> dictionaryToList(String filename) throws IOException {
