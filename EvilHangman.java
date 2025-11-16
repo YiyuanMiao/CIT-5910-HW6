@@ -42,7 +42,10 @@ public class EvilHangman {
             wordLengthGroups.get(wordLength).add(word);
         }
 
-        int randomLength = new Random().nextInt(maxLength) + 1;
+        //int randomLength = new Random().nextInt(maxLength) + 1;
+        ArrayList keyList = new ArrayList(wordLengthGroups.keySet());
+        int randomIndex = new Random().nextInt(keyList.size());
+        int randomLength = (int) keyList.get(randomIndex);
         ArrayList<String> target = wordLengthGroups.get(randomLength);
 
         evilSolution = new EvilSolution(target, randomLength);
